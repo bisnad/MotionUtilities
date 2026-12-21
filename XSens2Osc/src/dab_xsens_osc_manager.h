@@ -23,6 +23,7 @@ public:
 	void start();
 	void stop();
 	void send();
+	void sendData(const std::string& pAddress, const std::vector<float>& pValues);
 
 	protected:
 		std::string mIpAddress;
@@ -43,6 +44,7 @@ public:
 	OscManager();
 	~OscManager();
 
+	std::vector<std::shared_ptr<OscSender>>& getSender();
 	void addSender(const std::string& pIpAddress, unsigned int pPort, float pSendRate);
 	void start();
 	void stop();

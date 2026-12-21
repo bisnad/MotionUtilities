@@ -1,5 +1,6 @@
 #include "dab_xsens_stream_manager.h"
 #include "dab_xsens_mocap_skeleton.h"
+#include "dab_xsens_osc_manager.h"
 
 using namespace dab;
 using namespace dab::xsens;
@@ -246,6 +247,13 @@ StreamManager::updatePoseDataQuaternion(unsigned char* pDatagram) throw (dab::Ex
 	{
 		MocapSkeletonManager::get().updateProperty(character_id, "/joint/pos_world", segmentPositions);
 		MocapSkeletonManager::get().updateProperty(character_id, "/joint/rot_world", segmentRotationsQuat);
+
+		OscManager& oscManager = OscManager::get();
+		std::vector<std::shared_ptr<OscSender>>& oscSender = oscManager.getSender();
+		for (auto sender : oscSender)
+		{
+			sender->send();
+		}
 	}
 	catch (dab::Exception& e)
 	{
@@ -425,7 +433,7 @@ StreamManager::updateAngularSegmentKinematics(unsigned char* pDatagram) throw (d
 	{
 		for (int mI = sDatagramHeaderSize, sI = 0; sI < sSegmentCount; mI += sDatagramAngularKinematicsSizePerSegment, sI += 1)
 		{
-			unsigned char segment_rotation_q1_bytes[] = { pDatagram[mI + 3], pDatagram[mI + 5], pDatagram[mI + 6], pDatagram[mI + 7] };
+			unsigned char segment_rotation_q1_bytes[] = { pDatagram[mI + 4], pDatagram[mI + 5], pDatagram[mI + 6], pDatagram[mI + 7] };
 			unsigned char segment_rotation_q2_bytes[] = { pDatagram[mI + 8], pDatagram[mI + 9], pDatagram[mI + 10], pDatagram[mI + 11] };
 			unsigned char segment_rotation_q3_bytes[] = { pDatagram[mI + 12], pDatagram[mI + 13], pDatagram[mI + 14], pDatagram[mI + 15] };
 			unsigned char segment_rotation_q4_bytes[] = { pDatagram[mI + 16], pDatagram[mI + 17], pDatagram[mI + 18], pDatagram[mI + 19] };

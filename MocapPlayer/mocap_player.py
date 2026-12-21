@@ -1,5 +1,14 @@
+"""
+Imports
+"""
 
 import os, sys, time, subprocess
+from pathlib import Path
+
+from PyQt5 import QtWidgets
+from PyQt5.QtCore import Qt
+import pyqtgraph as pg
+import pyqtgraph.opengl as gl
 
 import motion_player 
 import motion_sender
@@ -10,36 +19,22 @@ import motion_gui
 Setup Motion Player
 """
 
-motion_player.config = { 
-    "file_name": "C:/Users/dbisig/Downloads/Take_3_50fps_crop.fbx",
-    "fps": 50
-    }
+motion_player.config["file_name"] = "data/mocap/Muriel_Take1.fbx"
+motion_player.config["fps"] = 50
 
 """
 motion_player.config = { 
-    "file_name": "data/mocap/Muriel_Take1.fbx",
-    "fps": 50
-    }
-"""
-
-"""
-motion_player.config = { 
-    "file_name": "E:/Data/mocap/Diane/Solos/ZHdK_10.10.2025/fbx_50hz/trial-002.fbx",
-    "fps": 50
+    "file_name": "../../../Data/Mocap/Xsens/Stocos/Solos/npz_60hz/Muriel_Take1_double_Bind.npz",
+    "topology_file_name": "data/configs/XSensLive_config.json",
+    "fps": 60
     }
 """
 
 """
 motion_player.config = { 
-    "file_name": "E:/Data/mocap/Eleni/Solos/ZHdK_04.12.2025/fbx_50hz/Eline_Session-002.fbx",
-    "fps": 50
-    }
-"""
-
-"""
-motion_player.config = { 
-    "file_name": "E:/Medien_Demo/Data/Medien_Tanz/07.12.2025/Waldspaziergang_Final_mb_50hz.fbx",
-    "fps": 50
+    "file_name": "E:/Data/mocap/stocos/xsens/Classification_Test_Pablo_Version/npz/Classes/Fluidity/Muriel_Fluid_Shift_Position.npz",
+    "topology_file_name": "data/configs/XSensLive_config.json",
+    "fps": 60
     }
 """
 
@@ -69,13 +64,71 @@ motion_player.config = {
     "file_name": "../../../Data/Mocap/Xsens/Stocos/Solos/fbx_50hz/Muriel_Embodied_Machine_variation.fbx",
     "fps": 50
     }
+
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "../../../Data/Mocap/Xsens/Stocos/Duets/fbx_50hz/Jason_Take3.fbx",
+    "fps": 50
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "../../../Data/Mocap/Xsens/Stocos/Duets/fbx_50hz/Jason_Sherise_Take5.fbx",
+    "fps": 50
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "../../../Data/Mocap/Pose3D/Stocos/Solos/Stocos_DoubleBind_MediaPipe.fbx",
+    "fps": 30
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "E:/Data/mocap/Yurika/Mediapipe_v2/Classes/Rythm/Yurika_Rythm_Mediapipe_realtime.npz",
+    "topology_file_name": "data/configs/Mediapipe_config.json",
+    "fps": 30
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "E:/Data/mocap/Yurika/Mediapipe_v2_fbx/Classes/Everyday/Yurika_Everyday_Mediapipe_all.fbx",
+    "fps": 30
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "E:/Data/mocap/Yurika/Mediapipe_v2/Classes/Yurika_Test_Mediapipe_realtime.npz",
+    "topology_file_name": "data/configs/Mediapipe_config.json",
+    "fps": 30
+    }
+"""
+
+"""
+motion_player.config = { 
+    "file_name": "/Users/dbisig/Projects/Premiere/Software_Git2/MotionUtilities/SensorRecorder_v2/recordings/ExpressiveAliens_Bipet_Constant_SAC_v2_run17.npz",
+    "topology_file_name": "data/configs/ExpressiveAliens_Biped_v2.json",
+    "fps": 30
+    }
+"""
+
+"""
+motion_player.config["file_name"] = "E:/data/mocap/Eleni/Solos/ZHdK_04.12.2025/xsens2osc_30hz/Eline_Session-002.npz"
+motion_player.config["fps"] = 30
+motion_player.config["topology_file_name"] = "data/configs/XSensLive_config.json"
 """
 
 player = motion_player.MotionPlayer(motion_player.config)
 
-
 """
-OSC Sender
+Setup OSC Sender
 """
 
 motion_sender.config["ip"] = "127.0.0.1"
@@ -87,14 +140,9 @@ osc_sender = motion_sender.OscSender(motion_sender.config)
 Setup Motion GUI
 """
 
-from PyQt5 import QtWidgets
-from PyQt5.QtCore import Qt
-import pyqtgraph as pg
-import pyqtgraph.opengl as gl
-from pathlib import Path
-
 motion_gui.config["player"] = player
 motion_gui.config["sender"] = osc_sender
+motion_gui.config["view_scale"] = 1.0
 
 app = QtWidgets.QApplication(sys.argv)
 gui = motion_gui.MotionGui(motion_gui.config)
@@ -105,7 +153,7 @@ def closeEvent():
 app.lastWindowClosed.connect(closeEvent) # myExitHandler is a callable
 
 """
-OSC Control
+Setup OSC Receiver
 """
 
 motion_control.config["gui"] = gui
@@ -113,7 +161,6 @@ motion_control.config["ip"] = "0.0.0.0"
 motion_control.config["port"] = 9002
 
 osc_control = motion_control.MotionControl(motion_control.config)
-
 
 """
 Start Application

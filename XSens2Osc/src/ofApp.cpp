@@ -1,13 +1,13 @@
 #include "ofApp.h"
 #include "dab_xsens_stream_manager.h"
 #include "dab_xsens_mocap_skeleton.h"
+#include "dab_xsens_2_fbx_manager.h"
 #include "dab_xsens_osc_manager.h"
 #include "dab_file_io.h"
 #include "dab_json_helper.h"
-#include <sstream>
 
 //--------------------------------------------------------------
-void ofApp::setup(){
+void ofApp::setup() {
 	ofSetVerticalSync(true);
 	ofSetFrameRate(300);
 	ofEnableAntiAliasing();
@@ -19,7 +19,7 @@ void ofApp::setup(){
 		dab::xsens::StreamManager::get().setupUDPReceiver(mOscReceivePort);
 		dab::xsens::OscManager::get().addSender(mOscSendAddress, mOscSendPort, mOscSendRate);
 
-		dab::xsens::OscManager::get().start();
+		//dab::xsens::OscManager::get().start();
 	}
 	catch (dab::Exception& e)
 	{
@@ -41,7 +41,6 @@ void ofApp::update()
 	{
 		std::cout << e << "\n";
 	}
-
 }
 
 //--------------------------------------------------------------
@@ -63,17 +62,28 @@ void ofApp::draw()
 
 		ofDrawBitmapString(skeletonIdsString, 10, 20);
 
-		if (skeletonIds.size() > 0)
+		// Rest-pose calibration is no longer performed in this program --
+		// Xsens/MVN Analyze already anatomically calibrates rot_world
+		// relative to the performer's own T-pose/N-pose once, at the start
+		// of the capture session (inside MVN Analyze itself), so there is
+		// no local calibration state left to display here.
+
+		int nextLineY = 40;
+
+		// Per-skeleton property dump (all skeletons)
+		for (auto skeletonId : skeletonIds)
 		{
-			std::shared_ptr<dab::xsens::MocapSkeleton> skeleton = skeletonManager.skeleton(skeletonIds[0]);
+			std::shared_ptr<dab::xsens::MocapSkeleton> skeleton = skeletonManager.skeleton(skeletonId);
 			const std::vector<std::string>& propertyNames = skeleton->propertyNames();
+
+			ofDrawBitmapString("--- skeleton " + std::to_string(skeletonId) + " properties ---", 10, nextLineY);
+			nextLineY += 20;
 
 			for (int pI = 0; pI < propertyNames.size(); ++pI)
 			{
 				std::string skeletonPropString = "skeleton property name : ";
 				skeletonPropString += propertyNames[pI];
 
-	
 				const std::vector<float>& propertyValues = skeleton->property(propertyNames[pI]);
 
 				skeletonPropString += " values : ";
@@ -83,67 +93,70 @@ void ofApp::draw()
 				skeletonPropString += " ";
 				skeletonPropString += std::to_string(propertyValues[2]);
 
-				 ofDrawBitmapString(skeletonPropString, 10, 40 + 20 * pI);
+				ofDrawBitmapString(skeletonPropString, 10, nextLineY);
+				nextLineY += 20;
 			}
 		}
-
 	}
-	catch(dab::Exception& e)
-	{ }
+	catch (dab::Exception& e)
+	{
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::keyPressed(int key) {
+	// No calibration-related shortcuts anymore -- there is no local
+	// rest-pose state left to reset. (Left empty; add other shortcuts here
+	// if needed.)
+}
+
+//--------------------------------------------------------------
+void ofApp::keyReleased(int key) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::keyPressed(int key){
+void ofApp::mouseMoved(int x, int y) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::keyReleased(int key){
+void ofApp::mouseDragged(int x, int y, int button) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseMoved(int x, int y ){
-}
-
-//--------------------------------------------------------------
-void ofApp::mouseDragged(int x, int y, int button){
+void ofApp::mousePressed(int x, int y, int button) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::mousePressed(int x, int y, int button){
+void ofApp::mouseReleased(int x, int y, int button) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseReleased(int x, int y, int button){
+void ofApp::mouseEntered(int x, int y) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseEntered(int x, int y){
+void ofApp::mouseExited(int x, int y) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseExited(int x, int y){
+void ofApp::windowResized(int w, int h) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::windowResized(int w, int h){
+void ofApp::gotMessage(ofMessage msg) {
 
 }
 
 //--------------------------------------------------------------
-void ofApp::gotMessage(ofMessage msg){
-
-}
-
-//--------------------------------------------------------------
-void ofApp::dragEvent(ofDragInfo dragInfo){ 
+void ofApp::dragEvent(ofDragInfo dragInfo) {
 
 }
 
